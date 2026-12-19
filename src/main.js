@@ -1,76 +1,23 @@
 import './style.css';
+import './agent.css';
 
 const stops = [
-  { time: '09:10', icon: '☕', title: 'Pick up coffee', note: 'Juniper Coffee · 4 min walk', state: 'ready' },
-  { time: '09:35', icon: '↗', title: 'Walk to the studio', note: 'Dry window until 10:20', state: 'weather' },
-  { time: '12:20', icon: '🥬', title: 'Groceries', note: 'Market Hall · curbside slot held', state: 'held' },
-  { time: '17:40', icon: '◌', title: 'Head home', note: 'Take the 18 bus · 11 min faster', state: 'transit' }
+  ['09:10','☕','Pick up coffee','Juniper Coffee · 4 min walk','ready'], ['09:35','↗','Walk to the studio','Dry window until 10:20','weather'], ['12:20','🥬','Groceries','Market Hall · curbside slot held','held'], ['17:40','◌','Head home','Take the 18 bus · 11 min faster','transit']
 ];
-
-const app = document.querySelector('#app');
-app.innerHTML = `
-  <div class="noise"></div>
-  <nav>
-    <a class="brand" href="#top" aria-label="PulsePath home"><span class="brand-mark">P</span><span>pulsepath</span></a>
-    <div class="nav-links"><a href="#how">How it works</a><a href="#impact">Your impact</a></div>
-    <button class="text-button" id="navPlan">Build my plan <span>↗</span></button>
-  </nav>
-  <section class="hero" id="top">
-    <div class="eyebrow"><span class="live-dot"></span> LIVE CONDITIONS · BROOKLYN, NY</div>
-    <div class="hero-copy">
-      <h1>Make room for<br><em>better days.</em></h1>
-      <p>PulsePath reshapes your errands around real weather, transit, and your energy—so the planet-friendly option feels like the easy one.</p>
-      <div class="hero-actions"><button class="primary" id="buildPlan">Plan my day <span>→</span></button><button class="watch" id="watchDemo"><span class="play">▶</span> See it in motion</button></div>
-      <p class="microcopy">No account needed · Your first plan stays on your device</p>
-    </div>
-    <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-    <div class="sun"></div>
-    <div class="forecast-card float-card"><span class="weather-icon">☀</span><div><strong>72°</strong><small>Clear until 10:20</small></div><span class="trend">+3°</span></div>
-    <div class="route-card float-card"><span class="route-spark">⌁</span><div><strong>12 min saved</strong><small>by bundling your route</small></div></div>
-  </section>
-  <section class="planner-shell" id="planner">
-    <div class="planner-heading"><div><span class="kicker">TODAY’S RHYTHM</span><h2>A day that moves<br>with you.</h2></div><div class="date-pill"><span>◉</span> Tuesday, October 8</div></div>
-    <div class="planner-grid">
-      <section class="itinerary card"><div class="section-label">YOUR ADAPTIVE ROUTE <span>04 STOPS</span></div><div class="timeline">${stops.map((stop, index) => `<div class="stop"><div class="time">${stop.time}</div><div class="line"><span class="node ${stop.state}">${stop.icon}</span>${index < stops.length - 1 ? '<i></i>' : ''}</div><div class="stop-detail"><strong>${stop.title}</strong><small>${stop.note}</small></div></div>`).join('')}</div><button class="replan" id="replan">✦ Rebalance this plan</button></section>
-      <aside class="insight card"><div class="section-label">A GENTLE NUDGE</div><div class="leaf">✦</div><h3>Swap one small thing.</h3><p>Taking the bus home today cuts 1.8 kg of CO₂ and avoids the rain starting at 18:15.</p><div class="impact-meter"><div><span>LOWER IMPACT</span><b>82</b></div><div class="meter"><i></i></div><small>Better than 76% of similar trips</small></div><button class="ghost" id="acceptNudge">I’ll take the bus <span>→</span></button></aside>
-    </div>
-  </section>
-  <section class="how" id="how"><span class="kicker">LESS GUESSWORK, MORE GOING</span><h2>Your city is always<br>changing. Your plan can too.</h2><div class="steps"><article><span>01</span><h3>Tell us the must-dos</h3><p>Add errands, appointments, and the way you’d like to move.</p></article><article><span>02</span><h3>We read the moment</h3><p>Weather, transit, opening hours, and route efficiency become one picture.</p></article><article><span>03</span><h3>You get the good window</h3><p>A humane plan with space to breathe—and a clear reason for every suggestion.</p></article></div></section>
-  <section class="impact" id="impact"><div><span class="kicker">THE QUIET COMPOUND EFFECT</span><h2>Small choices,<br><em>measurable good.</em></h2><p>PulsePath makes lower-carbon movement visible without making your day harder.</p></div><div class="impact-stat"><strong id="carbonValue">14.2</strong><span>kg CO₂e avoided</span><small>from plans like yours this month</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
-  <footer><a class="brand" href="#top"><span class="brand-mark">P</span><span>pulsepath</span></a><p>Designed for the beautiful mess of real life.</p><span>Built with AWS · 2025</span></footer>
-  <dialog id="planDialog"><button class="close" aria-label="Close">×</button><span class="kicker">START WITH ONE THING</span><h2>What needs to happen today?</h2><label for="task">An errand, appointment, or place</label><div class="input-row"><input id="task" placeholder="e.g. pick up a prescription" autofocus><button id="addTask">Add →</button></div><p class="dialog-result" aria-live="polite"></p></dialog>
-`;
-
-const dialog = document.querySelector('#planDialog');
-const openPlan = () => dialog.showModal();
-document.querySelector('#buildPlan').onclick = openPlan;
-document.querySelector('#navPlan').onclick = openPlan;
-document.querySelector('.close').onclick = () => dialog.close();
-document.querySelector('#addTask').onclick = async () => {
-  const task = document.querySelector('#task').value.trim();
-  const result = document.querySelector('.dialog-result');
-  if (!task) {
-    result.textContent = 'Add a task first—anything you need to make room for.';
-    return;
-  }
-  const apiUrl = import.meta.env.VITE_PLAN_API_URL;
-  if (!apiUrl) {
-    result.textContent = `Added “${task}”. PulsePath would place it in your clearest, lowest-impact window.`;
-    return;
-  }
-  result.textContent = 'Finding a calmer window…';
-  try {
-    const response = await fetch(apiUrl, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ task, context: { transportPreference: 'transit' } })
-    });
-    const plan = await response.json();
-    if (!response.ok) throw new Error(plan.message);
-    result.textContent = `${plan.suggestion} ${plan.reason}`;
-  } catch (_error) {
-    result.textContent = 'Your plan is saved locally for now. Please try the live planner again shortly.';
-  }
-};
-document.querySelector('#replan').onclick = (event) => { event.currentTarget.textContent = '✓ Plan refreshed for the 10:20 rain'; };
-document.querySelector('#acceptNudge').onclick = (event) => { event.currentTarget.textContent = '✓ Bus route added'; document.querySelector('#carbonValue').textContent = '16.0'; };
-document.querySelector('#watchDemo').onclick = () => document.querySelector('#planner').scrollIntoView({ behavior: 'smooth' });
+const stopHtml = stops.map(([time,icon,title,note,state], index) => `<div class="stop"><div class="time">${time}</div><div class="line"><span class="node ${state}">${icon}</span>${index < 3 ? '<i></i>' : ''}</div><div class="stop-detail"><strong>${title}</strong><small>${note}</small></div></div>`).join('');
+document.querySelector('#app').innerHTML = `
+<div class="noise"></div><nav><a class="brand" href="#top"><span class="brand-mark">P</span><span>pulsepath</span></a><div class="nav-links"><a href="#agent">Your agent</a><a href="#how">How it thinks</a><a href="#impact">Impact</a></div><button class="text-button" id="navPlan">Ask Pulse <span>↗</span></button></nav>
+<section class="hero" id="top"><div class="eyebrow"><span class="live-dot"></span> PULSE IS OBSERVING · BROOKLYN, NY</div><div class="hero-copy"><h1>Your day has a<br><em>decision agent.</em></h1><p>PulsePath quietly notices the changes around you, protects your time, and surfaces the small move that makes the whole day work better.</p><div class="hero-actions"><button class="primary" id="buildPlan">Give Pulse a mission <span>→</span></button><button class="watch" id="watchDemo"><span class="play">▶</span> Watch it think</button></div><p class="microcopy">Private by default · Clear reasons, never black-box orders</p></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="sun"></div><div class="forecast-card float-card"><span class="weather-icon">☀</span><div><strong>72°</strong><small>Clear until 10:20</small></div><span class="trend">+3°</span></div><div class="route-card float-card"><span class="route-spark">⌁</span><div><strong>12 min rescued</strong><small>by resolving one conflict</small></div></div></section>
+<section class="agent-shell" id="agent"><div class="agent-heading"><div><span class="kicker">YOUR AMBIENT AGENT</span><h2>It notices.<br>Then it <em>helps.</em></h2></div><div class="agent-status"><span class="pulse-ring"></span><div><b>Pulse is active</b><small>last signal · moments ago</small></div></div></div><div class="agent-grid"><section class="mission-console"><div class="console-top"><span>◌ PULSE CONSOLE</span><span class="secure">● PRIVATE SESSION</span></div><div class="chat" id="chat"><div class="message agent"><i>✦</i><p>Good morning, Divyam. Your walk is dry for another 42 minutes. What should I make room for?</p></div></div><div class="suggestions"><button class="chip" data-prompt="Fit groceries in before rain">Fit groceries in before rain</button><button class="chip" data-prompt="Get me home with the lowest impact">Get me home with the lowest impact</button></div><div class="mission-input"><input id="mission" placeholder="Try: get groceries before my 1pm call"><button id="sendMission" aria-label="Send mission">↑</button></div></section><aside class="signals"><div class="section-label">WHAT PULSE IS READING <span>04 SIGNALS</span></div><div class="signal"><span class="signal-icon sun-icon">☀</span><div><b>Weather window</b><small>Rain probability rises at 10:20</small></div><em>actionable</em></div><div class="signal"><span class="signal-icon bus-icon">↗</span><div><b>Transit movement</b><small>Route 18 is running 4 min early</small></div><em>helpful</em></div><div class="signal"><span class="signal-icon calendar-icon">□</span><div><b>Your calendar</b><small>90-minute focus block after lunch</small></div><em>protected</em></div><div class="signal"><span class="signal-icon leaf-icon">✦</span><div><b>Impact opportunity</b><small>One route swap saves 1.8 kg CO₂e</small></div><em>ready</em></div></aside></div></section>
+<section class="planner-shell" id="planner"><div class="planner-heading"><div><span class="kicker">PULSE’S PROPOSED MOVE</span><h2>A plan with a<br>point of view.</h2></div><div class="date-pill"><span>◉</span> Tuesday, October 8</div></div><div class="planner-grid"><section class="itinerary card"><div class="section-label">YOUR ADAPTIVE ROUTE <span>04 STOPS</span></div><div class="timeline">${stopHtml}</div><button class="replan" id="replan">✦ Let Pulse rebalance this</button></section><aside class="insight card"><div class="section-label">WHY THIS MOVE</div><div class="leaf">✦</div><h3>Swap one small thing.</h3><p>Taking the bus home today cuts 1.8 kg of CO₂ and avoids the rain starting at 18:15.</p><div class="impact-meter"><div><span>PLAN CONFIDENCE</span><b id="confidence">82</b></div><div class="meter"><i></i></div><small id="confidenceCopy">Based on 4 helpful signals</small></div><button class="ghost" id="acceptNudge">I’ll take the bus <span>→</span></button></aside></div></section>
+<section class="simulation" id="how"><div><span class="kicker">BEFORE YOU COMMIT</span><h2>Ask <em>what if?</em></h2><p>PulsePath shows the trade-off before it changes your day.</p></div><div class="scenario-card"><div class="scenario-head"><span>SCENARIO LAB</span><b id="scenarioTitle">If you take the 18 bus</b></div><div class="scenario-options"><button class="scenario active" data-mode="bus">Take the bus</button><button class="scenario" data-mode="car">Take a car</button><button class="scenario" data-mode="wait">Wait for rain</button></div><div class="scenario-result"><div><strong id="scenarioTime">11 min</strong><small id="scenarioTimeLabel">faster than driving</small></div><div><strong id="scenarioCarbon">1.8 kg</strong><small id="scenarioCarbonLabel">CO₂e avoided</small></div><div class="verdict" id="scenarioVerdict">The calmer move</div></div></div></section>
+<section class="how"><span class="kicker">NOT A BLACK BOX</span><h2>Every recommendation<br>has a <em>receipt.</em></h2><div class="steps"><article><span>01 · OBSERVE</span><h3>Read only useful context</h3><p>Weather, transport and time constraints become a live picture—not a surveillance trail.</p></article><article><span>02 · REASON</span><h3>Find the friction point</h3><p>Pulse weighs time, effort, certainty and impact to find the move that unlocks the day.</p></article><article><span>03 · EXPLAIN</span><h3>Keep the human in charge</h3><p>It offers a clear recommendation and the reason behind it. You decide what happens next.</p></article></div></section>
+<section class="impact" id="impact"><div><span class="kicker">THE QUIET COMPOUND EFFECT</span><h2>Small choices,<br><em>measurable good.</em></h2><p>PulsePath makes lower-carbon movement visible without making your day harder.</p></div><div class="impact-stat"><strong id="carbonValue">14.2</strong><span>kg CO₂e avoided</span><small>from plans like yours this month</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
+<footer><a class="brand" href="#top"><span class="brand-mark">P</span><span>pulsepath</span></a><p>Designed for the beautiful mess of real life.</p><span>Built with AWS · 2025</span></footer><dialog id="planDialog"><button class="close" aria-label="Close">×</button><span class="kicker">START WITH ONE THING</span><h2>What should Pulse protect in your day?</h2><label for="task">An errand, appointment, or outcome</label><div class="input-row"><input id="task" placeholder="e.g. pick up a prescription" autofocus><button id="addTask">Ask Pulse →</button></div><p class="dialog-result" aria-live="polite"></p></dialog>`;
+const dialog = document.querySelector('#planDialog'), openPlan = () => dialog.showModal();
+document.querySelector('#buildPlan').onclick = openPlan; document.querySelector('#navPlan').onclick = openPlan; document.querySelector('.close').onclick = () => dialog.close();
+const writeMission = task => { if (!task) return; const chat = document.querySelector('#chat'); chat.insertAdjacentHTML('beforeend', `<div class="message user"><p>${task.replace(/[<>]/g, '')}</p></div><div class="message agent thinking"><i>✦</i><p>Checking the pieces that matter…</p></div>`); chat.scrollTop = chat.scrollHeight; setTimeout(() => { const thought = chat.querySelector('.thinking'); thought.classList.remove('thinking'); thought.querySelector('p').textContent = `I found a calmer route for “${task}”. Start with the closest stop before 10:20, then bundle the rest around your open window. That preserves 18 minutes and avoids a car trip.`; chat.scrollTop = chat.scrollHeight; }, 700); };
+document.querySelector('#sendMission').onclick = () => { const input = document.querySelector('#mission'); writeMission(input.value.trim()); input.value = ''; }; document.querySelector('#mission').onkeydown = e => { if (e.key === 'Enter') document.querySelector('#sendMission').click(); }; document.querySelectorAll('.chip').forEach(chip => chip.onclick = () => writeMission(chip.dataset.prompt));
+document.querySelector('#addTask').onclick = async () => { const task = document.querySelector('#task').value.trim(), result = document.querySelector('.dialog-result'); if (!task) { result.textContent = 'Add one thing for Pulse to protect.'; return; } const apiUrl = import.meta.env.VITE_PLAN_API_URL; if (!apiUrl) { result.textContent = `Pulse mapped “${task}” into your clearest, lowest-impact window.`; return; } result.textContent = 'Pulse is checking the day…'; try { const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task, context: { transportPreference: 'transit' } }) }); const plan = await response.json(); if (!response.ok) throw new Error(plan.message); result.textContent = `${plan.suggestion} ${plan.reason}`; } catch { result.textContent = 'Your plan is saved locally for now. Please try the live planner again shortly.'; } };
+document.querySelector('#replan').onclick = e => { e.currentTarget.textContent = '✓ Pulse protected the 10:20 rain window'; document.querySelector('#confidence').textContent = '91'; document.querySelector('#confidenceCopy').textContent = 'Updated after the weather signal'; }; document.querySelector('#acceptNudge').onclick = e => { e.currentTarget.textContent = '✓ Bus route added'; document.querySelector('#carbonValue').textContent = '16.0'; }; document.querySelector('#watchDemo').onclick = () => document.querySelector('#agent').scrollIntoView({behavior:'smooth'});
+const scenarios = { bus:['If you take the 18 bus','11 min','faster than driving','1.8 kg','CO₂e avoided','The calmer move'], car:['If you take a car','0 min','time saved','0 kg','CO₂e avoided','Fast, but higher impact'], wait:['If you wait for rain','19 min','slower than now','0.6 kg','CO₂e avoided','Dry, but costs your evening'] }; document.querySelectorAll('.scenario').forEach(button => button.onclick = () => { document.querySelectorAll('.scenario').forEach(x => x.classList.remove('active')); button.classList.add('active'); const value = scenarios[button.dataset.mode]; ['scenarioTitle','scenarioTime','scenarioTimeLabel','scenarioCarbon','scenarioCarbonLabel','scenarioVerdict'].forEach((id, i) => document.querySelector(`#${id}`).textContent = value[i]); });

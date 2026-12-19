@@ -13,6 +13,9 @@ The prototype is intentionally designed around agency: a plan is a starting poin
 ## What’s here
 
 - A responsive, accessible web experience with a usable local-first planning flow
+- A conversational **Pulse Console** for natural-language missions and explainable agent responses
+- A live **signal layer** that makes weather, transit, calendar, and impact context inspectable
+- A **Scenario Lab** for comparing time and carbon trade-offs before committing to a route
 - An AWS SAM backend for `POST /plans`
 - Amazon Bedrock (Amazon Nova Lite) for concise, structured plan suggestions
 - Amazon DynamoDB for encrypted, serverless plan persistence
