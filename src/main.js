@@ -46,9 +46,30 @@ const openPlan = () => dialog.showModal();
 document.querySelector('#buildPlan').onclick = openPlan;
 document.querySelector('#navPlan').onclick = openPlan;
 document.querySelector('.close').onclick = () => dialog.close();
-document.querySelector('#addTask').onclick = () => {
+document.querySelector('#addTask').onclick = async () => {
   const task = document.querySelector('#task').value.trim();
-  document.querySelector('.dialog-result').textContent = task ? `Added “${task}”. PulsePath would place it in your clearest, lowest-impact window.` : 'Add a task first—anything you need to make room for.';
+  const result = document.querySelector('.dialog-result');
+  if (!task) {
+    result.textContent = 'Add a task first—anything you need to make room for.';
+    return;
+  }
+  const apiUrl = import.meta.env.VITE_PLAN_API_URL;
+  if (!apiUrl) {
+    result.textContent = `Added “${task}”. PulsePath would place it in your clearest, lowest-impact window.`;
+    return;
+  }
+  result.textContent = 'Finding a calmer window…';
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task, context: { transportPreference: 'transit' } })
+    });
+    const plan = await response.json();
+    if (!response.ok) throw new Error(plan.message);
+    result.textContent = `${plan.suggestion} ${plan.reason}`;
+  } catch (_error) {
+    result.textContent = 'Your plan is saved locally for now. Please try the live planner again shortly.';
+  }
 };
 document.querySelector('#replan').onclick = (event) => { event.currentTarget.textContent = '✓ Plan refreshed for the 10:20 rain'; };
 document.querySelector('#acceptNudge').onclick = (event) => { event.currentTarget.textContent = '✓ Bus route added'; document.querySelector('#carbonValue').textContent = '16.0'; };

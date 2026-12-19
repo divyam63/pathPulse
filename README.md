@@ -29,7 +29,7 @@ Browser ──POST /plans──> Amazon API Gateway ──> AWS Lambda
                               (Nova Lite reasoning)       (saved plan)
 ```
 
-The UI currently uses a local, privacy-friendly prototype path so it can be explored without AWS credentials. Deploying the SAM stack exposes the live API; set `VITE_PLAN_API_URL` at build time to connect it.
+The UI currently uses a local, privacy-friendly prototype path so it can be explored without AWS credentials. Deploying the SAM stack exposes the live API; set `VITE_PLAN_API_URL` to the `PlanApiUrl` output before building to connect it.
 
 ## Run locally
 
